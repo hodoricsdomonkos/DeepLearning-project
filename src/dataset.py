@@ -7,40 +7,66 @@ import torch.utils.data as data
 import matplotlib.pyplot as plt
 import torch.nn.functional as F
 import random
+from tqdm import tqdm
 
 class SignalDataset(data.Dataset):
     def __init__(self, data_dir):
-        self.data_dir = data_dir
-        self.data_files = list(Path(data_dir).rglob('*.csv')) 
+        self.data_dir = Path(data_dir)
+        cache_path = self.data_dir / "processed_cache.pt"
 
-        self.left_lanes = [f for f in self.data_files if 'left' in str(f)]
-        self.right_lanes = [f for f in self.data_files if 'right' in str(f)]  
+        # Ha már korábban elmentettük, egy másodperc alatt betölti a memóriába
+        if cache_path.exists():
+            print(f"Gyorsítótár betöltése: {cache_path}")
+            cached_data = torch.load(cache_path, weights_only=False)
+            self.left_samples = cached_data["left"]
+            self.right_samples = cached_data["right"]
+            return
+
+        # Ha még nincs mentés, egyszer végigmegyünk a CSV-ken
+        print("Előfeldolgozás")
+        data_files = list(self.data_dir.rglob("*.csv"))
+        left_files = [f for f in data_files if "left" in str(f)]
+        right_files = [f for f in data_files if "right" in str(f)]
+
+        self.left_samples = []
+        for left_csv in tqdm(left_files, desc="Bal sáv"):
+            left_json = left_csv.with_suffix(".json")
+            if not left_json.exists():
+                continue
+
+            df_left = pd.read_csv(left_csv)
+            with open(left_json, "r", encoding="utf8") as f:
+                json_left = json.load(f)
+
+            t_start, t_end = self._get_vehicle_time_window(json_left)
+            cut_mask = (df_left["t"] >= t_start) & (df_left["t"] <= t_end)
+            df_cut = df_left[cut_mask].reset_index(drop=True)
+
+            if len(df_cut) == 0:
+                continue
+
+            l1, l2 = self.sum_by_lanes(df_cut)
+            t_rel = (df_cut["t"] - df_cut["t"].iloc[0]).to_numpy(dtype=np.float32)
+            self.left_samples.append((np.asarray(l1, dtype=np.float32), np.asarray(l2, dtype=np.float32), t_rel))
+
+        self.right_samples = []
+        for right_csv in tqdm(right_files, desc="Jobb sáv"):
+            df_right = pd.read_csv(right_csv)
+            r1, r2 = self.sum_by_lanes(df_right)
+            self.right_samples.append((np.asarray(r1, dtype=np.float32), np.asarray(r2, dtype=np.float32)))
+
+        # Mentés a későbbi azonnali indításokhoz
+        torch.save({"left": self.left_samples, "right": self.right_samples}, cache_path)
+        print("Gyorsítótár sikeresen elmentve!") 
         
     def __len__(self):
-        return len(self.left_lanes)
+        return len(self.left_samples)
 
     def __getitem__(self, idx):
-        left_csv_path = self.left_lanes[idx]
-        left_json_path = left_csv_path.with_suffix('.json')
-        
-        # bal és egy véletlenszerű jobb kiválasztása
-        df_left = pd.read_csv(left_csv_path)
-        with open(left_json_path, 'r', encoding = 'utf8',) as f:
-            json_left = json.load(f)
+        left_1, left_2, t_arr = self.left_samples[idx]
+        L = len(left_1)
 
-        t_start, t_end = self._get_vehicle_time_window(json_left)
-
-        cut_mask = (df_left['t'] >= t_start) & (df_left['t'] <= t_end)
-        df_left_cutted = df_left[cut_mask].reset_index(drop = True)
-
-        left_1, left_2 = self.sum_by_lanes(df_left_cutted)# left / right jelzi, hogy melyik sávban haladt autó, _sum1 = sumT1_T8, _sum2 = sumT9_T16
-        L = len(df_left_cutted)
-
-        # véletlenszerű jobb oldali jel hozzáadása
-        right_csv_path = random.choice(self.right_lanes)
-        df_right = pd.read_csv(right_csv_path)
-
-        right_full_1, right_full_2 = self.sum_by_lanes(df_right)
+        right_full_1, right_full_2 = random.choice(self.right_samples)
         len_right = len(right_full_1)
 
         if len_right >= L:
@@ -65,9 +91,6 @@ class SignalDataset(data.Dataset):
 
         x_tensor = torch.from_numpy(x).float()
         y_tensor = torch.from_numpy(y).float()
-
-        # relatív időtengely 
-        t_arr = (df_left_cutted['t'] - df_left_cutted['t'].iloc[0]).to_numpy()
 
         return x_tensor, y_tensor, t_arr
     
@@ -249,7 +272,7 @@ def plot_padded_batch_sample(batch_x, batch_y, batch_mask, sample_idx=0):
     axes[3].set_xlabel("Diszkrét minta / Időlépés index")
     axes[3].grid(True, alpha=0.3)
 
-    # Padding területek vizuális megjelölése (szürke kitöltés) a felső 3 ábrán
+    # Padding jelölése
     for i in range(3):
         if start_valid > 0:
             axes[i].axvspan(0, start_valid, color='gray', alpha=0.2, label='Padding' if i == 0 else None)
@@ -262,14 +285,3 @@ def plot_padded_batch_sample(batch_x, batch_y, batch_mask, sample_idx=0):
     plt.show()
 # ================================================================================================================
 
-if __name__ == '__main__':
-    dataset = SignalDataset('./data')
-    
-    loader = data.DataLoader(dataset, batch_size=16, shuffle= True, collate_fn = pad_collate_fn)
-    batch_x, batch_y, batch_mask = next(iter(loader))
-    print(batch_x.shape)
-    print(batch_y.shape)
-    print(batch_mask.shape)
-
-    #plot_padded_batch_sample(batch_x, batch_y, batch_mask)
-    dataset.plot_demixing(12)

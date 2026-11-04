@@ -6,7 +6,7 @@ DATASET_HANDLE = "benceszinyeri/bwimbmesimulatedi"
 
 # mappa létrehozása 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-TARGET_TRAIN_DIR = PROJECT_ROOT / "data" / "train"
+TARGET_TRAIN_DIR = PROJECT_ROOT / "data" / "test"
 
 # a felhasznált mappák
 FOLDERS_TO_COPY = [
@@ -19,7 +19,7 @@ FOLDERS_TO_COPY = [
 def copy_data():
     print("1.")
     cache_path = Path(kagglehub.dataset_download(DATASET_HANDLE))
-    source_train_dir = cache_path / "train" / "train"
+    source_train_dir = cache_path / "test" / "test"
 
     print(f"Forrás: {source_train_dir}")
     print(f"Cél:    {TARGET_TRAIN_DIR}")
@@ -38,7 +38,7 @@ def copy_data():
         if dest.exists():
             print(f" [ÁTUGORVA] Már létezik: {folder_name}")
         else:
-            print(f" [MÁSOLÁS]  {folder_name} -> data/train/{folder_name}...")
+            print(f" [MÁSOLÁS]  {folder_name} -> data/test/{folder_name}...")
             shutil.copytree(src, dest)
 
     # cache törlése
@@ -51,7 +51,7 @@ def copy_data():
     json_count = len(list(TARGET_TRAIN_DIR.rglob("*.json")))
 
     print("\nKész!")
-    print(f"Összesen a projekt data/train mappájában:")
+    print(f"Összesen a projekt data/test mappájában:")
     print(f"- CSV fájlok:  {csv_count} db")
     print(f"- JSON fájlok: {json_count} db")
 
