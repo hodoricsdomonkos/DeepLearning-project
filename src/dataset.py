@@ -14,15 +14,15 @@ class SignalDataset(data.Dataset):
         self.data_dir = Path(data_dir)
         cache_path = self.data_dir / "processed_cache.pt"
 
-        # Ha már korábban elmentettük, egy másodperc alatt betölti a memóriába
+        # betöltés a gyorsítótárból
         if cache_path.exists():
-            print(f"Gyorsítótár betöltése: {cache_path}")
+            print(f"Cache betöltése: {cache_path}")
             cached_data = torch.load(cache_path, weights_only=False)
             self.left_samples = cached_data["left"]
             self.right_samples = cached_data["right"]
             return
 
-        # Ha még nincs mentés, egyszer végigmegyünk a CSV-ken
+        # ha nincs gyorsítótár, feldolgozzuk az adatokat
         print("Előfeldolgozás")
         data_files = list(self.data_dir.rglob("*.csv"))
         left_files = [f for f in data_files if "left" in str(f)]
@@ -55,7 +55,7 @@ class SignalDataset(data.Dataset):
             r1, r2 = self.sum_by_lanes(df_right)
             self.right_samples.append((np.asarray(r1, dtype=np.float32), np.asarray(r2, dtype=np.float32)))
 
-        # Mentés a későbbi azonnali indításokhoz
+        # cache mentése
         torch.save({"left": self.left_samples, "right": self.right_samples}, cache_path)
         print("Gyorsítótár sikeresen elmentve!") 
         
