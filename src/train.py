@@ -2,6 +2,7 @@ import os
 import torch
 from torch.utils.data import DataLoader
 from tqdm import tqdm
+from torch.utils.tensorboard import SummaryWriter
 
 from model import MyModel1
 from loss import MaskedMSELoss
@@ -11,7 +12,7 @@ from dataset import SignalDataset, pad_collate_fn
 learning_rate = 1e-3
 batch_size = 16
 weight_decay = 1e-4
-num_epochs = 100
+num_epochs = 50
 checkpoint_dir = "checkpoints"
 
 os.makedirs(checkpoint_dir, exist_ok=True)
@@ -43,7 +44,7 @@ optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=
 
 
 # ---------------- Tanítás (egy epoch) -------------------------------------
-def train_one_epoch(model, train_loader, epoch=None):
+def train_one_epoch(model, train_loader):
     model.train()
     total_loss = 0.0
 
@@ -91,8 +92,10 @@ def validate(model, val_loader):
 def train_model(model, train_loader, val_loader):
     os.makedirs(checkpoint_dir, exist_ok=True)
     best_val_loss = float("inf")
+    #history = {"train_loss": [], "val_loss": []}
 
-    history = {"train_loss": [], "val_loss": []}
+    log_dir = os.path.join(checkpoint_dir, "tensorboard_logs")
+    writer = SummaryWriter(log_dir=log_dir)
 
     for epoch in range(num_epochs):
         # 1 tanítási kör
@@ -101,23 +104,27 @@ def train_model(model, train_loader, val_loader):
         # 1 kör validáció
         val_loss = validate(model, val_loader)
 
-        history["train_loss"].append(train_loss)
-        history["val_loss"].append(val_loss)
+        writer.add_scalar("Loss/Train", train_loss, epoch + 1)
+        writer.add_scalar("Loss/Validation", val_loss, epoch + 1)
 
-        # Eredmények kiírása
+        # Eredmények
         print(f"Epoch [{epoch+1:03d}/{num_epochs:03d}] | Train Loss: {train_loss:.6f} | Val Loss: {val_loss:.6f}", end="")
 
         # Legjobb modell elmentése
         if val_loss < best_val_loss:
             best_val_loss = val_loss
             checkpoint_path = os.path.join(checkpoint_dir, "best_model.pt")
-            torch.save({"epoch": epoch + 1, "model_state_dict": model.state_dict(), "optimizer_state_dict": optimizer.state_dict(), "val_loss": best_val_loss,}, checkpoint_path)
+            torch.save({"epoch": epoch + 1, 
+                        "model_state_dict": model.state_dict(), 
+                        "optimizer_state_dict": optimizer.state_dict(), 
+                        "val_loss": best_val_loss,
+            }, checkpoint_path)
             print(f" -> [MENTVE] Új érték: {best_val_loss:.6f}")
         else:
-            print()  
+            print()
 
+    writer.close()
     print(f"\nA tanítás véget ért! Legjobb validációs hiba: {best_val_loss:.6f}")
-    return history
 
 if __name__ == "__main__":
-    history = train_model(model, train_loader, val_loader)
+    train_model(model, train_loader, val_loader)

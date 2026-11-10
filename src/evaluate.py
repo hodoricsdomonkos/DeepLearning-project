@@ -9,7 +9,7 @@ from dataset import SignalDataset, pad_collate_fn
 from model import MyModel1
 from loss import MaskedMSELoss
 
-CURRENT_DIR = Path(__file__).resolve().parent
+CURRENT_DIR = Path(__file__).resolve().parent  
 PROJECT_ROOT = CURRENT_DIR.parent if CURRENT_DIR.name == "src" else CURRENT_DIR
 sys.path.append(str(PROJECT_ROOT))
 
@@ -55,7 +55,7 @@ def evaluate():
         print("=" * 50)
 
         # egy minta vizuális ellenőrzése
-        sample_idx = 0
+        sample_idx = 10
         x_sample, y_true_sample, t_arr  = test_dataset[sample_idx]       
 
         with torch.no_grad():
@@ -65,25 +65,24 @@ def evaluate():
         x_np = x_sample.cpu().numpy()
         y_true_np = y_true_sample.cpu().numpy()
 
-        fig, axs = plt.subplots(6, 1, figsize=(13, 9), sharex=True)
+        fig, axs = plt.subplots(6, 1, figsize=(13, 9), sharex=True, sharey=True)
 
         in_labels = [
-            "BEMENET: T1-T8 (Bal + Jobb sáv összege)", 
-            "BEMENET: T9-T16 (Bal + Jobb sáv összege)"
+            "BEMENET: Kombinált T1-T8", 
+            "BEMENET: Kombinált T9-T16"
         ]
 
         for i in range(2):
-            axs[i].plot(t_arr, x_np[i], color="royalblue", linewidth=1.8, label="Szenzorcsoport jele (Modell bemenete)")
+            axs[i].plot(t_arr, x_np[i], color="royalblue", linewidth=1.8)
             axs[i].set_title(in_labels[i], fontsize=11, fontweight="bold")
             axs[i].set_ylabel("Norm. érték")
             axs[i].grid(True, linestyle=":", alpha=0.6)
-            axs[i].legend(loc="upper right")
 
         out_labels = [
-            "KIMENET: Bal sáv - T1..T8",
-            "KIMENET: Bal sáv - T9..T16",
-            "KIMENET: Jobb sáv - T1..T8",
-            "KIMENET: Jobb sáv - T9..T16"
+            "LEFT: T1-T8 (HU --> SVK)",
+            "LEFT: T9-T16 (SVK --> HU)",
+            "RIGHT: T1-T8 (HU --> SVK)",
+            "RIGHT: T9-T16 (SVK --> HU)"
         ]
 
         for i in range(4):
@@ -97,8 +96,8 @@ def evaluate():
             axs[i+2].set_ylabel("Norm. érték")
             axs[i+2].grid(True, linestyle=":", alpha=0.6)
 
-        axs[-1].set_xlabel("Relatív idő [másodperc]")
-        plt.suptitle(f"Kiértékelés | Minta index: #{sample_idx}", fontsize=13)
+        axs[-1].set_xlabel("Idő [s]")
+        plt.suptitle(f"Eredméynek | Minta index: #{sample_idx}", fontsize=13)
         plt.tight_layout()
         plt.show()
 

@@ -165,24 +165,24 @@ class SignalDataset(data.Dataset):
         fig, axs = plt.subplots(3, 1, figsize=(13, 9), sharex=False, sharey=True)
 
         # összegzett jelek
-        axs[0].plot(TIME, x[0], label='Kombinált Lane 1 (T1–T8)', color='tab:blue', linewidth=1.5)
-        axs[0].plot(TIME, x[1], label='Kombinált Lane 2 (T9–T16)', color='tab:red', linewidth=1.5)
+        axs[0].plot(TIME, x[0], label='Kombinált T1–T8', color='tab:blue', linewidth=1.5)
+        axs[0].plot(TIME, x[1], label='Kombinált T9–T16', color='tab:red', linewidth=1.5)
         axs[0].set_title('Összegzett jelek', fontsize=11)
         axs[0].set_ylabel('Normalizált jel')
         axs[0].grid(True, alpha=0.3)
         axs[0].legend(loc='upper right')
 
         # autó bal sávban 
-        axs[1].plot(TIME, y[0], label='autó bal sávban -> jobb sávos jel', color='tab:blue', linewidth=1.5)
-        axs[1].plot(TIME, y[1], label='autó bal sávban -> bal sávos jel', color='tab:red', linewidth=1.5)
+        axs[1].plot(TIME, y[0], label='LEFT: T1–T8 (HU->SVK)', color='tab:blue', linewidth=1.5)
+        axs[1].plot(TIME, y[1], label='LEFT: T9–T16 (SVK->HU)', color='tab:red', linewidth=1.5)
         axs[1].set_title('Bal sávban haladó jármű szeparált jelei', fontsize=11)
         axs[1].set_ylabel('Skálázott deformáció')
         axs[1].grid(True, alpha=0.3)
         axs[1].legend(loc='upper right')
 
         # autó jobb sávban
-        axs[2].plot(TIME, y[2], label='autó jobb sávban -> jobb sávos jel', color='tab:blue', linewidth=1.5)
-        axs[2].plot(TIME, y[3], label='autó jobb sávban -> bal sávos jel', color='tab:red', linewidth=1.5)
+        axs[2].plot(TIME, y[2], label='RIGHT: T1–T8 (HU->SVK)', color='tab:blue', linewidth=1.5)
+        axs[2].plot(TIME, y[3], label='RIGHT: T9–T16 (SVK->HU)', color='tab:red', linewidth=1.5)
         axs[2].set_title('Jobb sávban haladó jármű szeparált jelei', fontsize=11)
         axs[2].set_xlabel(' Relatív idő [s]')
         axs[2].set_ylabel('Skálázott deformáció')
@@ -245,9 +245,9 @@ def plot_padded_batch_sample(batch_x, batch_y, batch_mask, sample_idx=0):
     fig, axes = plt.subplots(4, 1, figsize=(14, 10), sharex=True, sharey=True)
 
     # Bemenet (összegzett jelek)
-    axes[0].plot(sample_indices, x[0], label='Kombinált Lane 1 (T1–T8)', color='tab:blue')
-    axes[0].plot(sample_indices, x[1], label='Kombinált Lane 2 (T9–T16)', color='tab:red')
-    axes[0].set_title(f"Batch minta #{sample_idx} – Szuperponált bemenet (szimmetrikusan paddingelve)")
+    axes[0].plot(sample_indices, x[0], label='Kombinált T1–T8', color='tab:blue')
+    axes[0].plot(sample_indices, x[1], label='Kombinált T9–T16', color='tab:red')
+    axes[0].set_title(f"Batch minta #{sample_idx} – Összegzett jelek")
     axes[0].set_ylabel("Normalizált jel")
     axes[0].grid(True, alpha=0.3)
 
@@ -284,4 +284,9 @@ def plot_padded_batch_sample(batch_x, batch_y, batch_mask, sample_idx=0):
     plt.tight_layout()
     plt.show()
 # ================================================================================================================
+
+if __name__ == "__main__":
+    dataset = SignalDataset(data_dir="data/train")
+
+    dataset.plot_demixing(0)
 
