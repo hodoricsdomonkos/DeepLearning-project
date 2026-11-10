@@ -26,34 +26,33 @@ def copy_data():
 
     TARGET_TRAIN_DIR.mkdir(parents=True, exist_ok=True)
 
-    print("\n2. Mappák másolása:")
+    print("\n2. Copying folders:")
     for folder_name in FOLDERS_TO_COPY:
         src = source_train_dir / folder_name
         dest = TARGET_TRAIN_DIR / folder_name
 
         if not src.exists():
-            print(f" [HIÁNYZIK] Nem található: {folder_name}")
+            print(f" [MISSING] Not found: {folder_name}")
             continue
 
         if dest.exists():
-            print(f" [ÁTUGORVA] Már létezik: {folder_name}")
+            print(f" [SKIPPED] Already exists: {folder_name}")
         else:
-            print(f" [MÁSOLÁS]  {folder_name} -> data/test/{folder_name}...")
+            print(f" [COPYING]  {folder_name} -> data/test/{folder_name}...")
             shutil.copytree(src, dest)
 
     # cache törlése
-    dataset_cache_root = cache_path.parents[1]  # .../datasets/benceszinyeri/bwimbmesimulatedi
-    print(f"\n3. Cache törlése ({dataset_cache_root})...")
+    dataset_cache_root = cache_path.parents[1]  
+    print(f"\n3. Deleting cache ({dataset_cache_root})...")
     shutil.rmtree(dataset_cache_root, ignore_errors=True)
-    print("   [OK] Cache törölve, tárhely felszabadítva.")
+    print("   [OK] Cache deleted, storage space released.")
 
     csv_count = len(list(TARGET_TRAIN_DIR.rglob("*.csv")))
     json_count = len(list(TARGET_TRAIN_DIR.rglob("*.json")))
 
-    print("\nKész!")
-    print(f"Összesen a projekt data/test mappájában:")
-    print(f"- CSV fájlok:  {csv_count} db")
-    print(f"- JSON fájlok: {json_count} db")
+    print(f"Total files in the project's data/test directory:")
+    print(f"- CSV files:  {csv_count} pieces")
+    print(f"- JSON files: {json_count} pieces")
 
 if __name__ == "__main__":
     copy_data()

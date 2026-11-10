@@ -39,7 +39,7 @@ class Up(nn.Module):
     def forward(self, x_deep: torch.Tensor, x_skip: torch.Tensor) -> torch.Tensor:
         x_deep = self.up(x_deep)
 
-        #!
+        #
         diff = x_skip.size(-1) - x_deep.size(-1)
         if diff != 0:
             pad_left = diff // 2
@@ -60,7 +60,7 @@ class MyModel1(nn.Module):
 
         self.down2 = Down(base_channels*2, base_channels*4, negative_slope=negative_slope)# 64 -> 128
 
-        # Bottleneck / Szűk keresztmetszet (4. szint)
+        # Bottleneck (4. szint)
         self.bottleneck = Down(base_channels * 4, base_channels* 8, negative_slope=negative_slope)  # 128 -> 256 (L/8)
         
         # Dekóder (Upsampling + Skip kapcsolatok)
@@ -68,7 +68,7 @@ class MyModel1(nn.Module):
         self.up2 = Up(base_channels * 4, base_channels * 2, negative_slope=negative_slope)# 128 -> 64  (L/2)
         self.up3 = Up(base_channels * 2, base_channels, negative_slope=negative_slope)# 64 -> 32  (L)
         
-        # Végső lineáris vetítés a 4 célcsatornára (1x1 konvolúció, aktiváció nélkül)
+        #
         self.outc = nn.Conv1d(base_channels, out_channels, kernel_size=1, bias=True)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -81,11 +81,11 @@ class MyModel1(nn.Module):
         x4 = self.bottleneck(x3) # (B, 256, L/8)
         
         # Decoder felfelé ág az átugró kapcsolatokkal
-        x = self.up1(x4, x3)     # (B, 128, L/4)
-        x = self.up2(x, x2)      # (B, 64, L/2)
-        x = self.up3(x, x1)      # (B, 32, L)
+        d1 = self.up1(x4, x3)     # (B, 128, L/4)
+        d2 = self.up2(d1, x2)    # (B, 64, L/2)
+        d3 = self.up3(d2, x1)    # (B, 32, L)
         
-        logits = self.outc(x)    # (B, 4, L)
+        logits = self.outc(d3)   # (B, 4, L)
         return logits
 
 

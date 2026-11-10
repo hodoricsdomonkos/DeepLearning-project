@@ -14,16 +14,16 @@ class SignalDataset(data.Dataset):
         self.data_dir = Path(data_dir)
         cache_path = self.data_dir / "processed_cache.pt"
 
-        # betöltés a gyorsítótárból
+        # loading from cache if it exists
         if cache_path.exists():
-            print(f"Cache betöltése: {cache_path}")
+            print(f"Cache loading: {cache_path}")
             cached_data = torch.load(cache_path, weights_only=False)
             self.left_samples = cached_data["left"]
             self.right_samples = cached_data["right"]
             return
 
-        # ha nincs gyorsítótár, feldolgozzuk az adatokat
-        print("Előfeldolgozás")
+        # if not, process the data
+        print("Preprocessing")
         data_files = list(self.data_dir.rglob("*.csv"))
         left_files = [f for f in data_files if "left" in str(f)]
         right_files = [f for f in data_files if "right" in str(f)]
@@ -55,9 +55,9 @@ class SignalDataset(data.Dataset):
             r1, r2 = self.sum_by_lanes(df_right)
             self.right_samples.append((np.asarray(r1, dtype=np.float32), np.asarray(r2, dtype=np.float32)))
 
-        # cache mentése
+        # save the processed data to cache
         torch.save({"left": self.left_samples, "right": self.right_samples}, cache_path)
-        print("Gyorsítótár sikeresen elmentve!") 
+        print("Cache saved successfully!") 
         
     def __len__(self):
         return len(self.left_samples)
@@ -164,7 +164,7 @@ class SignalDataset(data.Dataset):
 
         fig, axs = plt.subplots(3, 1, figsize=(13, 9), sharex=False, sharey=True)
 
-        # Összegzett jelek
+        # összegzett jelek
         axs[0].plot(TIME, x[0], label='Kombinált Lane 1 (T1–T8)', color='tab:blue', linewidth=1.5)
         axs[0].plot(TIME, x[1], label='Kombinált Lane 2 (T9–T16)', color='tab:red', linewidth=1.5)
         axs[0].set_title('Összegzett jelek', fontsize=11)
@@ -237,42 +237,42 @@ def plot_padded_batch_sample(batch_x, batch_y, batch_mask, sample_idx=0):
     L = x.shape[1]
     sample_indices = np.arange(L)
 
-    # 2. Érvényes jeltartomány határainak megkeresése
+    # 
     valid_indices = np.where(mask)[0]
     start_valid = valid_indices[0] if len(valid_indices) > 0 else 0
     end_valid = valid_indices[-1] if len(valid_indices) > 0 else L - 1
 
     fig, axes = plt.subplots(4, 1, figsize=(14, 10), sharex=True, sharey=True)
 
-    # 1. Bemenet (Kombinált)
+    # Bemenet (összegzett jelek)
     axes[0].plot(sample_indices, x[0], label='Kombinált Lane 1 (T1–T8)', color='tab:blue')
     axes[0].plot(sample_indices, x[1], label='Kombinált Lane 2 (T9–T16)', color='tab:red')
     axes[0].set_title(f"Batch minta #{sample_idx} – Szuperponált bemenet (szimmetrikusan paddingelve)")
     axes[0].set_ylabel("Normalizált jel")
     axes[0].grid(True, alpha=0.3)
 
-    # 2. Cél 1: Bal jármű
+    # Cél 1: jármű bal sávban
     axes[1].plot(sample_indices, y[0], label='autó bal sávban -> jobb sávos jel', color='tab:blue')
     axes[1].plot(sample_indices, y[1], label='autó bal sávban -> bal sávos jel', color='tab:red')
     axes[1].set_title("Bal sávban haladó jármű")
     axes[1].set_ylabel("Skálázott jel")
     axes[1].grid(True, alpha=0.3)
 
-    # 3. Cél 2: Jobb jármű
+    # Cél 2: autó jobb sávban
     axes[2].plot(sample_indices, y[2], label='autó jobb sávban -> jobb sávos jel', color='tab:blue')
     axes[2].plot(sample_indices, y[3], label='autó jobb sávban -> bal sávos jel', color='tab:red')
     axes[2].set_title("Jobb sávban haladó jármű")
     axes[2].set_ylabel("Skálázott jel")
     axes[2].grid(True, alpha=0.3)
 
-    # 4. maszk
+    # maszk
     axes[3].step(sample_indices, mask.astype(int), label='Maszk (1 = Valós adat, 0 = Padding)', color='black', where='mid')
     axes[3].set_title("Maszk")
     axes[3].set_ylabel("Maszk")
     axes[3].set_xlabel("Diszkrét minta / Időlépés index")
     axes[3].grid(True, alpha=0.3)
 
-    # Padding jelölése
+    # padding jelölése
     for i in range(3):
         if start_valid > 0:
             axes[i].axvspan(0, start_valid, color='gray', alpha=0.2, label='Padding' if i == 0 else None)
