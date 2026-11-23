@@ -21,7 +21,7 @@ def evaluate():
 
     # súlyok betöltése
     model = MyModel1().to(device)
-    # HELYETTE EZT HASZNÁLD:
+    # 
     checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
     state_dict = checkpoint["model_state_dict"] if "model_state_dict" in checkpoint else checkpoint
     model.load_state_dict(state_dict)
@@ -46,12 +46,12 @@ def evaluate():
             total_loss += loss.item()
 
         avg_loss = total_loss / len(test_loader)
-        rmse = np.sqrt(avg_loss)
+        RMSE = np.sqrt(avg_loss)
 
         print("\n" + "=" * 50)
         print(f" VÉGLEGES TESZT EREDMÉNYEK:")
         print(f" -> Átlagos teszthiba (MSE Loss): {avg_loss:.6f}")
-        print(f" -> Átlagos jelamplitúdó eltérés (RMSE): {rmse:.4f}")
+        print(f" -> Átlagos jelamplitúdó eltérés (RMSE): {RMSE:.4f}")
         print("=" * 50)
 
         # egy minta vizuális ellenőrzése
@@ -95,6 +95,7 @@ def evaluate():
             axs[i+2].set_title(f"{out_labels[i]} | R² = {R2:.3f}", fontsize=11, fontweight="bold")
             axs[i+2].set_ylabel("Norm. érték")
             axs[i+2].grid(True, linestyle=":", alpha=0.6)
+            axs[i+2].legend(loc="upper right", fontsize=7)
 
         axs[-1].set_xlabel("Idő [s]")
         plt.suptitle(f"Eredméynek | Minta index: #{sample_idx}", fontsize=13)
