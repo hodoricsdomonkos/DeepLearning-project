@@ -288,5 +288,5 @@ def plot_padded_batch_sample(batch_x, batch_y, batch_mask, sample_idx=0):
 if __name__ == "__main__":
     dataset = SignalDataset(data_dir="data/train")
 
-    dataset.plot_demixing(0)
+    dataset.plot_demixing(1000)
 

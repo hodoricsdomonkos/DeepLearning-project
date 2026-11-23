@@ -3,10 +3,12 @@ import torch
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 from torch.utils.tensorboard import SummaryWriter
+import numpy as np
 
 from model import MyModel1
 from loss import MaskedMSELoss
 from dataset import SignalDataset, pad_collate_fn
+import random
 
 # ------------- Hiperparaméterek ---------------------
 learning_rate = 1e-3
@@ -17,11 +19,17 @@ checkpoint_dir = "checkpoints"
 
 os.makedirs(checkpoint_dir, exist_ok=True)
 
+SEED = 42
+random.seed(SEED)
+np.random.seed(SEED)
+torch.manual_seed(SEED)
+torch.cuda.manual_seed_all(SEED)
+
 #------------- Adatbetöltés, tanító és kiértékelő adatok szétválasztása ---------------------
 full_dataset = SignalDataset('./data/train')
 train_size = int(0.8 * len(full_dataset))
 val_size = len(full_dataset) - train_size
-train_dataset, val_dataset = torch.utils.data.random_split(full_dataset, [train_size, val_size])
+train_dataset, val_dataset = torch.utils.data.random_split(full_dataset, [train_size, val_size],generator=torch.Generator().manual_seed(SEED))
 
 print(f"Tanító minták száma: {len(train_dataset)}")
 print(f"Validációs minták száma: {len(val_dataset)}")
@@ -94,7 +102,7 @@ def train_model(model, train_loader, val_loader):
     best_val_loss = float("inf")
     #history = {"train_loss": [], "val_loss": []}
 
-    log_dir = os.path.join(checkpoint_dir, "tensorboard_logs")
+    log_dir = os.path.join(checkpoint_dir, "tensorboard_logs","run2")
     writer = SummaryWriter(log_dir=log_dir)
 
     for epoch in range(num_epochs):
