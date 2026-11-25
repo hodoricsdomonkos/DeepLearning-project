@@ -1,35 +1,35 @@
-# --- Python ---
+# 
 __pycache__/
 *.py[cod]
 *.egg-info/
 .ipynb_checkpoints/
 
-# --- Virtuális környezetek ---
+# 
 .venv/
 venv/
 env/
 
-# --- Adat (download_data.py tölti le Kaggle-ről) ---
+# 
 data/
 *.pt
 *.pth
 
-# --- Kaggle hitelesítés / cache ---
+# 
 .kaggle/
 kaggle.json
 .cache/
 
-# --- Tanítási kimenetek ---
+# 
 checkpoints/
 runs/
 
-# --- Nagy, generált eredményfájlok ---
+# 
 notebooks/weight_ratio_r2_results.csv
 notebooks/*.png
 TRAIN_LOSS*.csv
 VAL_LOSS*.csv
 
-# --- IDE / OS ---
+# 
 .vscode/
 .idea/
 .DS_Store
