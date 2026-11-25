@@ -1,17 +1,37 @@
-*.__pycache__
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# --- Virtuális környezetek ---
 .venv/
 venv/
-env
+env/
 
+# --- Adat (download_data.py tölti le Kaggle-ről) ---
 data/
-*.csv
-*.json
+*.pt
+*.pth
 
+# --- Kaggle hitelesítés / cache ---
 .kaggle/
 kaggle.json
 .cache/
 
-*.pt
-*.pth
+# --- Tanítási kimenetek ---
 checkpoints/
-runs
+runs/
+
+# --- Nagy, generált eredményfájlok ---
+notebooks/weight_ratio_r2_results.csv
+
+# --- Helyi segédmappák ---
+Claude outputs/
+
+# --- IDE / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
