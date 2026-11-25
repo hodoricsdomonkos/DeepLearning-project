@@ -25,9 +25,9 @@ runs/
 
 # --- Nagy, generált eredményfájlok ---
 notebooks/weight_ratio_r2_results.csv
-
-# --- Helyi segédmappák ---
-Claude outputs/
+notebooks/*.png
+TRAIN_LOSS*.csv
+VAL_LOSS*.csv
 
 # --- IDE / OS ---
 .vscode/
