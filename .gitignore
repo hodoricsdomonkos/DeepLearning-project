@@ -39,3 +39,5 @@ desktop.ini
 #
 doc/
 doc2/
+
+!models/best_model.pt
