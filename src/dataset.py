@@ -95,7 +95,7 @@ class SignalDataset(data.Dataset):
         return x_tensor, y_tensor, t_arr
     
 # ===================================================== NORMALIZE ==============================================
-    def _normalize(self, c1, c2, ls1, ls2, rs1, rs2): # symmetric min - max normalization: 2*((x-min(x))/(max(x)-min(x)))-1
+    def _normalize(self, c1, c2, ls1, ls2, rs1, rs2): # zero-mean + közös max-abs skálázás
         c1_zero_mean = c1 - c1.mean()
         c2_zero_mean = c2 - c2.mean()
 
@@ -254,14 +254,14 @@ def plot_padded_batch_sample(batch_x, batch_y, batch_mask, sample_idx=0):
     # Cél 1: jármű bal sávban
     axes[1].plot(sample_indices, y[0], label='autó bal sávban -> jobb sávos jel', color='tab:blue')
     axes[1].plot(sample_indices, y[1], label='autó bal sávban -> bal sávos jel', color='tab:red')
-    axes[1].set_title("Bal sávban haladó jármű")
+    axes[1].set_title("Bal sáv")
     axes[1].set_ylabel("Skálázott jel")
     axes[1].grid(True, alpha=0.3)
 
     # Cél 2: autó jobb sávban
     axes[2].plot(sample_indices, y[2], label='autó jobb sávban -> jobb sávos jel', color='tab:blue')
     axes[2].plot(sample_indices, y[3], label='autó jobb sávban -> bal sávos jel', color='tab:red')
-    axes[2].set_title("Jobb sávban haladó jármű")
+    axes[2].set_title("Jobb sáv")
     axes[2].set_ylabel("Skálázott jel")
     axes[2].grid(True, alpha=0.3)
 
@@ -288,5 +288,13 @@ def plot_padded_batch_sample(batch_x, batch_y, batch_mask, sample_idx=0):
 if __name__ == "__main__":
     dataset = SignalDataset(data_dir="data/train")
 
-    dataset.plot_demixing(1000)
+    #dataset.plot_demixing(1000)
+
+    loader = data.DataLoader(dataset, batch_size=16, shuffle=True, collate_fn=pad_collate_fn)
+    batch_x, batch_y, batch_mask = next(iter(loader))
+
+    # a legrövidebb minta, hogy jól látsszon a padding
+    idx_min = int(batch_mask.sum(dim=1).argmin())
+    idx_max = int(batch_mask.sum(dim=1).argmax())
+    plot_padded_batch_sample(batch_x, batch_y, batch_mask, sample_idx=idx_min)
 

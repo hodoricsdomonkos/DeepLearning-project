@@ -167,7 +167,7 @@ def evaluate():
 
         axs[i+2].plot(t_arr, y_true_np[i], label="Valós jel", color="black", linewidth=1.5, alpha=0.85)
         axs[i+2].plot(t_arr, y_pred_sample[i], label="Modell becslése", color="crimson", linestyle="--", linewidth=1.5)
-        axs[i+2].set_title(f"{OUT_LABELS[i]} | RMSE = {rmse:.3f} | {r2_text}", fontsize=11, fontweight="bold")
+        axs[i+2].set_title(f"{OUT_LABELS[i]}", fontsize=11, fontweight="bold")
         axs[i+2].set_ylabel("Norm. érték")
         axs[i+2].grid(True, linestyle=":", alpha=0.6)
         axs[i+2].legend(loc="upper right", fontsize=7)
@@ -175,7 +175,7 @@ def evaluate():
     # ------------- deriváltak ugyanarra a mintára -------------
     dy_true = np.gradient(y_true_np, DT, axis=1)
     dy_pred = np.gradient(y_pred_sample, DT, axis=1)
-    d_thr = 0.1 * np.ptp(dy_true, axis=1).max()   # R² küszöb: a legnagyobb derivált-kilengés 10%-a
+    d_thr = 0.1 * np.ptp(dy_true, axis=1).max()  
 
     fig2, axs2 = plt.subplots(4, 1, figsize=(13, 8), sharex=True, sharey=True)
     for i in range(4):
@@ -183,7 +183,7 @@ def evaluate():
         r2_text = f"R² = {r2:.3f}" if r2 is not None else "R²: – (kis amplitúdó)"
         axs2[i].plot(t_arr, dy_true[i], label="Valós jel deriváltja", color="black", linewidth=1.5, alpha=0.85)
         axs2[i].plot(t_arr, dy_pred[i], label="Becslés deriváltja", color="crimson", linestyle="--", linewidth=1.5)
-        axs2[i].set_title(f"d/dt {OUT_LABELS[i]} | RMSE = {rmse:.2f} | {r2_text}", fontsize=11, fontweight="bold")
+        axs2[i].set_title(f"d/dt {OUT_LABELS[i]}", fontsize=11, fontweight="bold")
         axs2[i].set_ylabel("Norm. érték / s")
         axs2[i].grid(True, linestyle=":", alpha=0.6)
         axs2[i].legend(loc="upper right", fontsize=7)

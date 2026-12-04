@@ -7,6 +7,8 @@ import torch
 import matplotlib.pyplot as plt
 from tqdm.auto import tqdm
 
+from sklearn.metrics import r2_score
+
 from model import MyModel1
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -57,15 +59,6 @@ def normalize(signals):
     scale = max(np.abs(z).max() for z in zero_mean)
     scale = scale if scale > 0 else 1.0
     return [z / scale for z in zero_mean], scale
-
-def r2_score(y_true, y_pred):
-    """
-    R² több csatornán együtt: 1 - SS_res / SS_tot, ahol SS_tot csatornánként
-    """
-    y_true = np.atleast_2d(y_true); y_pred = np.atleast_2d(y_pred)
-    ss_res = np.sum((y_true - y_pred) ** 2)
-    ss_tot = np.sum((y_true - y_true.mean(axis=-1, keepdims=True)) ** 2)
-    return float(1 - ss_res / ss_tot) if ss_tot > 0 else np.nan
 
 def rmse(y_true, y_pred):
     return float(np.sqrt(np.mean((np.asarray(y_true) - np.asarray(y_pred)) ** 2)))
@@ -138,8 +131,8 @@ def iter_cases(model, device, testset, k_rep=3, indices=None, keep_signals=False
                 y = model(x)[0].cpu().numpy()
             pred = y[:2].astype(np.float64)                 # bal sávos kimenetek
 
-            r2_raw = r2_score(target, x_in)                 # interferált jel vs. tiszta
-            r2_den = r2_score(target, pred)                 # zajszűrt jel vs. tiszta
+            r2_raw = r2_score(target.T, x_in.T, multioutput="variance_weighted")                 # interferált jel vs. tiszta
+            r2_den = r2_score(target.T, pred.T, multioutput="variance_weighted")                 # zajszűrt jel vs. tiszta
             case = dict(
                 left_index=i, rep=rep, file=rel(f), right=rel(right_files[ri]),
                 n_axles=veh["num_of_axles"],
@@ -220,12 +213,6 @@ def plot_r2_vs_ratio(I, reg, ylim=None, save_path=None):
     xs = np.linspace(x.min(), x.max(), 100)
     ax.plot(xs, reg["slope"] * xs + reg["intercept"], color="blue", linewidth=2, label="Linear Regression")
     ax.axhline(1.0, color="gray", linestyle="--", linewidth=1, label="Perfect reconstruction (R² = 1)")
-    #if ylim is not None:
-        #ax.set_ylim(*ylim)
-        #n_out = int(((y < ylim[0]) | (y > ylim[1])).sum())
-        #if n_out:
-            #ax.text(0.99, 0.01, f"{n_out} pont a megjelenített tartományon kívül",
-                    #transform=ax.transAxes, ha="right", va="bottom", fontsize=9, color="dimgray")
     ax.set_title("Denoising Performance (R²) vs Interfering Vehicle Weight Ratio", fontsize=14, fontweight="bold")
     ax.set_xlabel("Weight Ratio (Interfering Vehicle / Current Vehicle)", fontsize=12, fontweight="bold")
     ax.set_ylabel("R² (denoised vs. clean signal)", fontsize=12, fontweight="bold")
@@ -240,7 +227,6 @@ def plot_r2_vs_ratio(I, reg, ylim=None, save_path=None):
 def plot_delta_r2_vs_ratio(I, reg, ylim=None, save_path=None):
     """
     Kiegészítő ábra: ΔR² = R²(zajszűrt) - R²(interferált) a súlyarány függvényében.
-    Az interferált R² erősen negatív is lehet, ezért szimmetrikus log skála.
     """
     x, y = I.weight_ratio.to_numpy(), I.delta_r2.to_numpy()
     imp = y > 0
@@ -250,10 +236,6 @@ def plot_delta_r2_vs_ratio(I, reg, ylim=None, save_path=None):
     xs = np.linspace(x.min(), x.max(), 100)
     ax.plot(xs, reg["slope"] * xs + reg["intercept"], color="blue", linewidth=2, label="Linear Regression")
     ax.axhline(0, color="gray", linestyle="--", linewidth=1, label="No change")
-    #ax.set_yscale("symlog", linthresh=1.0)
-    #if ylim is not None:
-        #ax.set_ylim(*ylim)
-        #n_out = int(((y < ylim[0]) | (y > ylim[1])).sum())
     ax.set_title("R² Improvement vs Interfering Vehicle Weight Ratio", fontsize=14, fontweight="bold")
     ax.set_xlabel("Weight Ratio (Interfering Vehicle / Current Vehicle)", fontsize=12, fontweight="bold")
     ax.set_ylabel("ΔR² (denoised − interfered)\n← Worsening | Improvement →", fontsize=12, fontweight="bold")

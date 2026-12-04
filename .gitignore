@@ -35,3 +35,7 @@ VAL_LOSS*.csv
 .DS_Store
 Thumbs.db
 desktop.ini
+
+#
+doc/
+doc2/

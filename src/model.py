@@ -85,8 +85,8 @@ class MyModel1(nn.Module):
         d2 = self.up2(d1, x2)    # (B, 64, L/2)
         d3 = self.up3(d2, x1)    # (B, 32, L)
         
-        logits = self.outc(d3)   # (B, 4, L)
-        return logits
+        y_pred = self.outc(d3)   # (B, 4, L)
+        return y_pred
 
 
 
