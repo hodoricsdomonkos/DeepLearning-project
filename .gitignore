@@ -26,8 +26,8 @@ runs/
 # 
 notebooks/weight_ratio_r2_results.csv
 notebooks/*.png
-TRAIN_LOSS*.csv
-VAL_LOSS*.csv
+TRAIN_LOSS.csv
+VAL_LOSS.csv
 
 # 
 .vscode/
