@@ -293,7 +293,7 @@ if __name__ == "__main__":
     loader = data.DataLoader(dataset, batch_size=16, shuffle=True, collate_fn=pad_collate_fn)
     batch_x, batch_y, batch_mask = next(iter(loader))
 
-    # a legrövidebb minta, hogy jól látsszon a padding
+    # a legrövidebb minta, hogy jól látsszon a padding, dokumentációhoz
     idx_min = int(batch_mask.sum(dim=1).argmin())
     idx_max = int(batch_mask.sum(dim=1).argmax())
     plot_padded_batch_sample(batch_x, batch_y, batch_mask, sample_idx=idx_min)

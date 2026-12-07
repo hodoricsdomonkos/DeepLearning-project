@@ -126,8 +126,8 @@ def evaluate():
         print(f"   {name:<28} RMSE = {rmse_ch[i]:.4f} | R² = {r2_ch[i]:.4f}")
     print("=" * 60)
 
-    MIN_RATIO = 0.8   # a jobb sávos jel legalább fele akkora legyen, mint a bal sávos
-    NTH = 100        # hányadik ilyen mintát rajzolja ki (0, 1, 2, ...)
+    MIN_RATIO = 0.8   # a jobb sávos jel legalább fele akkora legyen, mint a bal sávos --> interferencia jól látható
+    NTH = 100        # hányadik ilyen mintát rajzolja ki
 
     set_seed()
     found = 0
