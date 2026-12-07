@@ -1,8 +1,8 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 
-df_train = pd.read_csv("TRAIN_LOSS_2.csv")
-df_val = pd.read_csv("VAL_LOSS_2.csv")
+df_train = pd.read_csv("TRAIN_LOSS.csv")
+df_val = pd.read_csv("VAL_LOSS.csv")
 
 fig, axs = plt.subplots(1, 2, figsize=(14, 5), sharey=True)
 
